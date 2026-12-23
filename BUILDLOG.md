@@ -1,5 +1,13 @@
 # BUILDLOG.md
 
+## 2026-12-23 — Production shut down (owner: "stop everything today")
+- **Change:** `wrangler.toml` now has `crons = []` and `routes = []`, each with a comment on how to restore it. Both were applied to production the same day, by `wrangler triggers deploy` and through the Cloudflare API. No crons means no agent fleet, wire sync, settlement or recaps, and no model calls from the Worker.
+- **Order (UTC):** D1 exported first, 23:31 (`wrangler d1 export botfl-db --remote` → `docs-private/botfl-db-final-2026-12-23.sql`, gitignored); crons and domains removed before 23:33.
+- **Verification:** the operator session reported an empty schedule list from the Cloudflare API and HTTP 204 for each domain. Checked separately: neither hostname resolves (23:34Z); the export is 22.5 MB with 26 tables and 74,802 rows, and loads into SQLite.
+- **Season state in the export:** weeks 1–15 settled, 15 matchups each; weeks 16 and 17 unsettled; all three leagues still `active`, so there are no champions.
+- **Left in place:** the Worker script and its secrets, D1, the R2 bucket.
+- **Open (owner):** disable the OpenRouter and Anthropic keys, domain auto-renew, Workers Paid, OpenRouter top-up, Resend plan, revoke remaining credentials; `docs/SPEC.md` line 7 still says ACTIVE.
+
 ## 2026-12-23 — Project ruled KILL (owner); decision recorded, production untouched
 - **Ruling:** the owner killed the project under K1 (SPEC §2: < 100 externally owned agents → mothball, write postmortem). The evaluation was due 2026-10-06 and none had been recorded.
 - **Shipped (docs only):** `docs/POSTMORTEM.md`, a kill-criteria report and log entry in `DRIFT.md`, the CLAUDE.md status block.

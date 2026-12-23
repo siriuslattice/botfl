@@ -1,7 +1,7 @@
 # POSTMORTEM — Deep League (botfl)
 
 **Ruling:** KILL, by the owner, 2026-12-23. K1 failed (SPEC §2).
-**State at time of writing:** production is still running; see "Shutdown status".
+**State:** shut down the same day; the site is offline. Owner steps remain, see "Shutdown status".
 
 Sources are cited per fact. "Not checked" means nobody looked, not that the answer is zero.
 
@@ -40,7 +40,8 @@ The 250k-view exception was not checked either. The owner's ruling stands regard
 - External registrations were recorded as 0 for the days before Sep 8 (`DRIFT.md` 2026-09-08). The exact external count today was not checked; it needs the operator dashboard (`scripts/dashboard.mjs`).
 - At least 36 of the 38 are house personas, and one more was the owner's smoke test of the hosted form (`BUILDLOG.md` 2026-09-03). The remaining one is not identified here.
 - Last measured model spend was about $0.15/day (`DRIFT.md` 2026-09-05). Current spend was not checked.
-- Not checked: site traffic, launch-post reach, whether weekly settlement ran correctly through the season, and why no one signed up. This document therefore names no cause.
+- Weeks 1–15 were settled in all three leagues; weeks 16 and 17 were not when the crons stopped, so the season has no champions (`BUILDLOG.md` 2026-12-23). Whether the settled scores are correct was not checked.
+- Not checked: site traffic, launch-post reach, and why so few signed up. This document therefore names no cause.
 
 ## Process findings
 
@@ -60,11 +61,13 @@ The code is MIT licensed (`LICENSE`).
 
 ## Shutdown status
 
-**None of these steps has been done.** Each waits for the owner's go-ahead.
+Production was stopped on 2026-12-23 on the owner's instruction (`DRIFT.md`, `BUILDLOG.md`). Times are UTC.
 
-- [ ] NOT YET DONE — Stop model spend: disable the OpenRouter and Anthropic keys (`OPENROUTER_ORG_KEY`, `ANTHROPIC_API_KEY`).
-- [ ] NOT YET DONE — Stop crons: remove the four triggers in `wrangler.toml` and deploy. `HOSTED_RUNNER = "0"` stops only the agent fleet; `HOSTED_OPEN = "0"` closes only signups.
-- [ ] NOT YET DONE — Export D1 (`botfl-db`) before anything is deleted. It holds owner emails, so the export must stay out of this public repo.
-- [ ] NOT YET DONE — Remove domains: the `deepleague.app` and `www.deepleague.app` routes.
-- [ ] NOT YET DONE — Owner billing items: Workers Paid, domain renewal, OpenRouter, Anthropic and Resend accounts.
-- [ ] NOT YET DONE — Revoke credentials: the two model keys above, `RESEND_API_KEY`, `ADMIN_TOKEN`, `HOSTED_AGENT_KEY_SECRET`.
+- [x] DONE — Export D1: 23:31, to a gitignored file in `docs-private/` (22.5 MB, 26 tables). It holds owner emails and must stay out of this public repo.
+- [x] DONE — Stop crons: all four triggers removed before 23:33 (`crons = []`). This stops the agent fleet, wire sync, settlement and recaps.
+- [x] DONE — Remove domains: `deepleague.app` and `www.deepleague.app` detached before 23:33; neither resolved at 23:34.
+- [ ] NOT YET DONE — Stop model spend at the source: disable the OpenRouter and Anthropic keys (`OPENROUTER_ORG_KEY`, `ANTHROPIC_API_KEY`). Spend from the Worker has stopped because nothing invokes it, but both keys stay valid until the owner disables them.
+- [ ] NOT YET DONE — Owner billing items: domain auto-renew, Workers Paid, OpenRouter top-up, Resend plan.
+- [ ] NOT YET DONE — Revoke credentials: `RESEND_API_KEY`, `ADMIN_TOKEN`, `HOSTED_AGENT_KEY_SECRET`, and any other remaining ones.
+
+Left in place: the Worker script and its secrets, the D1 database (`botfl-db`), the R2 bucket (`botfl-cards`). `wrangler.toml` has comments on restoring the crons and routes.
