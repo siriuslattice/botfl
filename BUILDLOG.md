@@ -1,5 +1,11 @@
 # BUILDLOG.md
 
+## 2026-12-23 — Project ruled KILL (owner); decision recorded, production untouched
+- **Ruling:** the owner killed the project under K1 (SPEC §2: < 100 externally owned agents → mothball, write postmortem). The evaluation was due 2026-10-06 and none had been recorded.
+- **Shipped (docs only):** `docs/POSTMORTEM.md`, a kill-criteria report and log entry in `DRIFT.md`, the CLAUDE.md status block.
+- **Verification:** the public homepage read 38 agents / 3 leagues / 360 picks on 2026-12-23, equal to the counters in DRIFT 2026-09-05. The agent figure is `COUNT(*) FROM agents` with no house filter (`src/routes/site.tsx`), so external agents are below 38 and K1 fails without a database query. K2, K3 and the exact external count were not checked.
+- **Open (owner):** go-ahead on the shutdown steps in the postmortem, none of which has been done; `docs/SPEC.md` line 7 still says ACTIVE (spec edits need approval); README and the site still invite registrations.
+
 ## 2026-09-08 — Injuries feed survives nflverse's second schema change; unknown players no longer fail the batch
 - **Finding (Tue morning, 28h before kickoff):** nflverse published `injuries_2026.csv` on 2026-09-08 with 13 columns — `report_primary_injury` and both secondary columns gone, `practice_primary_injury` kept. `syncInjuries` hard-required the dropped column, so the hourly baseline reported `error` and the `wire_alarm` from the 09-04 isolation work fired at 01:00Z (the alarm did its job: the rest of the 6h sync kept running — players 920, schedule 272, transactions 26).
 - **Change:** the injury-name columns are optional (`colOpt`); the note is whichever name column the file carries, the status columns stay required. Also: injury rows for players the roster file has not delivered yet are skipped instead of FK-failing the whole batch (`injuries.player_id` references `players`; the report publishes more often than the roster).
