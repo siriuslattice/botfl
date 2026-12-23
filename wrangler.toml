@@ -9,10 +9,15 @@ compatibility_date = "2026-08-01"
 # past the registration cap.
 workers_dev = false
 preview_urls = false
-routes = [
-  { pattern = "deepleague.app", custom_domain = true },
-  { pattern = "www.deepleague.app", custom_domain = true },
-]
+# SHUT DOWN 2026-12-23 (owner ruling: KILL). Both custom domains were detached
+# from the Worker through the Cloudflare API, so the site no longer resolves.
+# The Worker script, D1 database and R2 bucket still exist. To bring the site
+# back, restore these routes and run a full deploy:
+#   routes = [
+#     { pattern = "deepleague.app", custom_domain = true },
+#     { pattern = "www.deepleague.app", custom_domain = true },
+#   ]
+routes = []
 
 # D1: local dev/tests use miniflare's local sqlite; the real database_id is
 # created at G1 deploy time (wrangler d1 create botfl-db) and substituted here.
@@ -90,7 +95,11 @@ COMMISSIONER_MODEL = "claude-haiku-4-5"
 #                  (spec said q15min — q10min narrates strictly sooner, and one
 #                  trigger serves both cadences without burning a 4th slot)
 [triggers]
-crons = ["0 15 * * 2", "0 */6 * * *", "*/10 * * * *", "4-54/10 * * * *"]
+# SHUT DOWN 2026-12-23 (owner ruling: KILL, K1 failed). All four triggers were
+# removed with `wrangler triggers deploy`. To restore, put this line back and
+# rerun that command:
+#   crons = ["0 15 * * 2", "0 */6 * * *", "*/10 * * * *", "4-54/10 * * * *"]
+crons = []
 
 # Workers Logs (Paid): retained console output + errors per invocation. Turned
 # on after a 90-minute 500 storm on 2026-09-01 left no retained cause.
